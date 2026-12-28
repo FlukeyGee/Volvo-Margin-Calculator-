@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Volvo Selekt Profit Calculator</title>
+  <meta name="description" content="Offline-ready Volvo Selekt used car profit and VAT calculator with Jan 2026 warranty bands." />
+  <meta name="theme-color" content="#101820" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Selekt Profit" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link id="app-icon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23101820'/%3E%3Ccircle cx='96' cy='96' r='58' fill='none' stroke='%23003057' stroke-width='10'/%3E%3Ccircle cx='96' cy='96' r='52' fill='none' stroke='%23ffffff' stroke-width='3'/%3E%3Ctext x='96' y='118' font-family='system-ui,-apple-system,sans-serif' font-size='64' font-weight='700' fill='%23ffffff' text-anchor='middle'%3E%C2%A3%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23101820'/%3E%3Ccircle cx='96' cy='96' r='58' fill='none' stroke='%23003057' stroke-width='10'/%3E%3Ccircle cx='96' cy='96' r='52' fill='none' stroke='%23ffffff' stroke-width='3'/%3E%3Ctext x='96' y='118' font-family='system-ui,-apple-system,sans-serif' font-size='64' font-weight='700' fill='%23ffffff' text-anchor='middle'%3E%C2%A3%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --ink: #101820;
+      --muted: #5c6670;
+      --border: #dfe4ea;
+      --accent: #003057;
+      --accent-soft: #e8eef4;
+      --green: #0f766e;
+      --green-bg: #ecfdf5;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      padding-bottom: 40px;
+    }
+    header {
+      background: var(--ink);
+      color: #fff;
+      padding: 18px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; flex-direction: column; }
+    .brand-title { font-size: 1.05rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+    .brand-sub { font-size: 0.78rem; color: #b8c2cc; }
+    .header-actions { display: flex; gap: 8px; }
+    .btn-ghost {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.2); }
+    main {
+      max-width: 900px;
+      margin: 18px auto 0;
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 760px) {
+      main { grid-template-columns: 1.1fr 0.9fr; align-items: start; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(16,24,32,0.04);
+    }
+    .section-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .field { margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+    .field-cell {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-prefix {
+      position: absolute;
+      left: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+    input[type="number"] {
+      width: 100%;
+      padding: 11px 12px 11px 28px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="number"]:focus { border-color: var(--accent); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: end;
+    }
+    .toggle-group {
+      display: grid;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .cols-2 { grid-template-columns: 1fr 1fr; }
+    .cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .toggle-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 6px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .toggle-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 1px 4px rgba(0,48,87,0.22);
+    }
+    .band-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    @media (min-width: 480px) {
+      .band-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .band-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      padding: 9px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .band-btn .b-name { display: block; font-size: 0.82rem; font-weight: 700; color: var(--ink); }
+    .band-btn .b-models { display: block; font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .band-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .band-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .kpi-card {
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      border: 1.5px solid #a7f3d0;
+      background: var(--green-bg);
+      margin-bottom: 14px;
+    }
+    .kpi-card.loss {
+      background: var(--red-bg);
+      border-color: #fecaca;
+    }
+    .kpi-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--green);
+    }
+    .kpi-card.loss .kpi-label { color: var(--red); }
+    .kpi-value {
+      font-size: 2.3rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--green);
+      margin: 4px 0;
+    }
+    .kpi-card.loss .kpi-value { color: var(--red); }
+    .kpi-sub { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+    .breakdown { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .breakdown tr { border-bottom: 1px solid #eef1f4; }
+    .breakdown tr:last-child { border-bottom: none; }
+    .breakdown td { padding: 8px 2px; }
+    .breakdown td:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .breakdown .muted-row td { color: var(--muted); font-size: 0.8rem; }
+    .breakdown .total-row td {
+      padding-top: 12px;
+      border-top: 2px solid var(--ink);
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+    .note {
+      margin-top: 10px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+    .btn-primary {
+      width: 100%;
+      margin-top: 12px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:active { opacity: 0.9; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(16,24,32,0.55);
+      z-index: 40;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 420px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+    }
+    .modal h3 { font-size: 1rem; margin-bottom: 10px; }
+    .modal p, .modal li { font-size: 0.84rem; color: var(--muted); margin-bottom: 6px; }
+    .modal ol { padding-left: 18px; margin-bottom: 12px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-title">Volvo Selekt Profit</span>
+        <span class="brand-sub">Jan 2026 Warranty Rates &bull; Offline Ready</span>
+      </div>
+      <div class="header-actions">
+        <button id="installBtn" class="btn-ghost hidden" type="button">Install App</button>
+        <button id="guideBtn" class="btn-ghost" type="button">Home Screen</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="section-title">Vehicle &amp; Deal Details</div>
+
+      <div class="field">
+        <label>VAT Status</label>
+        <div class="toggle-group cols-2" id="vatGroup">
+          <button type="button" class="toggle-btn active" data-val="margin">Non-VAT Qualifying<br><small style="font-weight:400">Margin Scheme</small></button>
+          <button type="button" class="toggle-btn" data-val="vatq">VAT Qualifying<br><small style="font-weight:400">VAT-Q (20%)</small></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Powertrain</label>
+        <div class="toggle-group cols-3" id="fuelGroup">
+          <button type="button" class="toggle-btn active" data-val="ICE">ICE</button>
+          <button type="button" class="toggle-btn" data-val="PHEV">PHEV</button>
+          <button type="button" class="toggle-btn" data-val="BEV">BEV</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Vehicle Age &amp; Mileage Band</label>
+        <div class="toggle-group cols-2" id="ageGroup">
+          <button type="button" class="toggle-btn" data-val="u2">Under 2 yrs (&lt;60k)</button>
+          <button type="button" class="toggle-btn active" data-val="2to3">2–3 yrs (&lt;60k)</button>
+          <button type="button" class="toggle-btn" data-val="3to5">3–5 yrs (&lt;100k)</button>
+          <button type="button" class="toggle-btn" data-val="5to10">5–10 yrs (&lt;100k)</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Car Type / Model Band <span id="bevNotice" style="font-weight:400; color:#003057; font-size:0.78rem;" class="hidden">&mdash; Auto-mapped to Band BEV</span></label>
+        <div class="band-grid" id="bandGroup">
+          <button type="button" class="band-btn" data-val="A"><span class="b-name">Band A</span><span class="b-models">C30, V40</span></button>
+          <button type="button" class="band-btn" data-val="B"><span class="b-name">Band B</span><span class="b-models">C70, S60/80/90, V60/70/90</span></button>
+          <button type="button" class="band-btn active" data-val="C"><span class="b-name">Band C</span><span class="b-models">XC40, XC70</span></button>
+          <button type="button" class="band-btn" data-val="D"><span class="b-name">Band D</span><span class="b-models">XC60</span></button>
+          <button type="button" class="band-btn" data-val="E"><span class="b-name">Band E</span><span class="b-models">XC90</span></button>
+          <button type="button" class="band-btn" data-val="BEV"><span class="b-name">Band BEV</span><span class="b-models">EX30, EX40, EC40, EX90</span></button>
+        </div>
+      </div>
+
+      <div class="grid-2 field">
+        <div class="field-cell">
+          <label for="salePrice">Sale Price (£)</label>
+          <div class="input-wrap">
+            <span class="input-prefix">£</span>
+            <input type="number" id="salePrice" inputmode="decimal" value="28995" step="50" min="0" />
+          </div>
+        </div>
+        <div class="field-cell">
+          <label for="siv">SIV Value (£)</label>
+          <div class="input-wrap">
+            <span class="input-prefix">£</span>
+            <input type="number" id="siv" inputmode="decimal" value="25500" step="50" min="0" />
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 field">
+        <div class="field-cell">
+          <label for="recon">Recon / Prep (£)</label>
+          <div class="input-wrap">
+            <span class="input-prefix">£</span>
+            <input type="number" id="recon" inputmode="decimal" value="650" step="25" min="0" />
+          </div>
+        </div>
+        <div class="field-cell">
+          <label for="houseCharge">House Charge (£)</label>
+          <div class="input-wrap">
+            <span class="input-prefix">£</span>
+            <input type="number" id="houseCharge" inputmode="decimal" value="250" step="10" min="0" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">Profit Summary</div>
+
+      <div class="kpi-card" id="kpiCard">
+        <div class="kpi-label" id="kpiLabel">Net Profit</div>
+        <div class="kpi-value" id="kpiValue">£0.00</div>
+        <div class="kpi-sub" id="kpiMargin">0.0% Margin on Sale</div>
+      </div>
+
+      <table class="breakdown" id="breakdownTable">
+        <tbody>
+          <tr><td>Sale Price (inc. VAT)</td><td id="bSale">£0.00</td></tr>
+          <tr><td>SIV (Stand-In Value)</td><td id="bSiv">-£0.00</td></tr>
+          <tr id="rowGrossMargin"><td>Gross Margin (Pre-VAT)</td><td id="bGrossMargin">£0.00</td></tr>
+          <tr><td id="labelVat">VAT on Margin (1/6th)</td><td id="bVat">-£0.00</td></tr>
+          <tr id="rowNetSale" class="hidden muted-row"><td>Net Sale Price (ex-VAT)</td><td id="bNetSale">£0.00</td></tr>
+          <tr id="rowNetSiv" class="hidden muted-row"><td>Net SIV (ex-VAT)</td><td id="bNetSiv">-£0.00</td></tr>
+          <tr><td>Selekt Warranty (ex-VAT)</td><td id="bWarranty">-£0.00</td></tr>
+          <tr class="muted-row"><td>Warranty VAT (20% info)</td><td id="bWarrantyVat">£0.00</td></tr>
+          <tr><td>Recon / Prep Costs</td><td id="bRecon">-£0.00</td></tr>
+          <tr><td>House Charge</td><td id="bHouse">-£250.00</td></tr>
+          <tr class="total-row"><td>Net Profit</td><td id="bProfit">£0.00</td></tr>
+        </tbody>
+      </table>
+
+      <div class="note" id="calcNote">
+        Margin scheme deducts 1/6th of any positive (Sale Price &minus; SIV) margin as VAT. Warranty rates are effective 1st Jan 2026 (ex-VAT).
+      </div>
+
+      <button type="button" class="btn-primary" id="copyBtn">Copy Deal Summary</button>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="guideModal">
+    <div class="modal">
+      <h3>Add to Home Screen (Samsung S25)</h3>
+      <ol>
+        <li>Open this file in <strong>Chrome</strong> or <strong>Samsung Internet</strong>.</li>
+        <li><strong>Samsung Internet:</strong> Tap menu (&equiv;) &rarr; <strong>Add page to</strong> &rarr; <strong>Home screen</strong>.</li>
+        <li><strong>Chrome:</strong> Tap menu (&vellip;) &rarr; <strong>Add to Home screen</strong> / <strong>Create shortcut</strong>.</li>
+      </ol>
+      <p>Everything runs locally inside this single file with no internet required.</p>
+      <button type="button" class="btn-primary" id="closeGuideBtn">Got it</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Deal summary copied!</div>
+
+  <script>
+    (function setupManifest() {
+      const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23101820'/%3E%3Ccircle cx='96' cy='96' r='58' fill='none' stroke='%23003057' stroke-width='10'/%3E%3Ccircle cx='96' cy='96' r='52' fill='none' stroke='%23ffffff' stroke-width='3'/%3E%3Ctext x='96' y='118' font-family='system-ui,-apple-system,sans-serif' font-size='64' font-weight='700' fill='%23ffffff' text-anchor='middle'%3E%C2%A3%3C/text%3E%3C/svg%3E";
+      const manifest = {
+        name: "Volvo Selekt Profit Calculator",
+        short_name: "Selekt Profit",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#f4f6f8",
+        theme_color: "#101820",
+        icons: [{ src: iconSvg, sizes: "192x192", type: "image/svg+xml" }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+
+    const WARRANTY_RATES = {
+      u2: {
+        A: { ICE: 119, PHEV: 119 }, B: { ICE: 119, PHEV: 119 },
+        C: { ICE: 119, PHEV: 119 }, D: { ICE: 119, PHEV: 119 },
+        E: { ICE: 119, PHEV: 119 }, BEV: { BEV: 119 }
+      },
+      "2to3": {
+        A: { ICE: 280, PHEV: 300 }, B: { ICE: 290, PHEV: 320 },
+        C: { ICE: 310, PHEV: 346 }, D: { ICE: 290, PHEV: 320 },
+        E: { ICE: 300, PHEV: 331 }, BEV: { BEV: 305 }
+      },
+      "3to5": {
+        A: { ICE: 390, PHEV: 422 }, B: { ICE: 510, PHEV: 675 },
+        C: { ICE: 450, PHEV: 556 }, D: { ICE: 435, PHEV: 525 },
+        E: { ICE: 580, PHEV: 830 }, BEV: { BEV: 460 }
+      },
+      "5to10": {
+        A: { ICE: 630, PHEV: 1190 }, B: { ICE: 730, PHEV: 1464.5 },
+        C: { ICE: 765, PHEV: 1565 }, D: { ICE: 695, PHEV: 1337 },
+        E: { ICE: 1225, PHEV: 2794.5 }, BEV: { BEV: 750 }
+      }
+    };
+
+    const AGE_LABELS = {
+      u2: "Under 2 yrs (<60k)",
+      "2to3": "2–3 yrs (<60k)",
+      "3to5": "3–5 yrs (<100k)",
+      "5to10": "5–10 yrs (<100k)"
+    };
+
+    const state = {
+      vat: "margin",
+      fuel: "ICE",
+      age: "2to3",
+      band: "C",
+      lastNonBevBand: "C"
+    };
+
+    const fmt = (n) => {
+      const sign = n < 0 ? "-" : "";
+      return sign + "£" + Math.abs(n).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+
+    function bindToggleGroup(id, key, onChange) {
+      const group = document.getElementById(id);
+      group.addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn || btn.disabled) return;
+        state[key] = btn.dataset.val;
+        group.querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
+        if (onChange) onChange(state[key]);
+        calculate();
+      });
+    }
+
+    function syncBandButtons() {
+      const bevNotice = document.getElementById("bevNotice");
+      const bandBtns = document.querySelectorAll("#bandGroup .band-btn");
+      if (state.fuel === "BEV") {
+        if (state.band !== "BEV") state.lastNonBevBand = state.band;
+        state.band = "BEV";
+        bevNotice.classList.remove("hidden");
+        bandBtns.forEach(b => {
+          const isBev = b.dataset.val === "BEV";
+          b.disabled = !isBev;
+          b.classList.toggle("active", isBev);
+        });
+      } else {
+        bevNotice.classList.add("hidden");
+        if (state.band === "BEV") state.band = state.lastNonBevBand || "C";
+        bandBtns.forEach(b => {
+          const isBev = b.dataset.val === "BEV";
+          b.disabled = isBev;
+          b.classList.toggle("active", b.dataset.val === state.band);
+        });
+      }
+    }
+
+    bindToggleGroup("vatGroup", "vat");
+    bindToggleGroup("fuelGroup", "fuel", syncBandButtons);
+    bindToggleGroup("ageGroup", "age");
+    bindToggleGroup("bandGroup", "band", (val) => {
+      if (val !== "BEV") state.lastNonBevBand = val;
+    });
+
+    ["salePrice", "siv", "recon", "houseCharge"].forEach(id => {
+      document.getElementById(id).addEventListener("input", calculate);
+    });
+
+    function getWarrantyCost() {
+      const ageObj = WARRANTY_RATES[state.age];
+      if (state.fuel === "BEV") return ageObj.BEV.BEV;
+      return ageObj[state.band][state.fuel];
+    }
+
+    function calculate() {
+      const sale = parseFloat(document.getElementById("salePrice").value) || 0;
+      const siv = parseFloat(document.getElementById("siv").value) || 0;
+      const recon = parseFloat(document.getElementById("recon").value) || 0;
+      const house = parseFloat(document.getElementById("houseCharge").value) || 0;
+      const warrantyNet = getWarrantyCost();
+      const warrantyVat = warrantyNet * 0.2;
+
+      let vatAmount = 0;
+      let profit = 0;
+      const grossMargin = sale - siv;
+
+      if (state.vat === "margin") {
+        vatAmount = grossMargin > 0 ? grossMargin / 6 : 0;
+        profit = grossMargin - vatAmount - warrantyNet - recon - house;
+
+        document.getElementById("rowGrossMargin").classList.remove("hidden");
+        document.getElementById("rowNetSale").classList.add("hidden");
+        document.getElementById("rowNetSiv").classList.add("hidden");
+        document.getElementById("labelVat").textContent = "VAT on Margin (1/6th)";
+        document.getElementById("bGrossMargin").textContent = fmt(grossMargin);
+        document.getElementById("calcNote").textContent =
+          "Margin scheme deducts 1/6th of any positive (Sale Price − SIV) margin as VAT. Warranty rates are effective 1st Jan 2026 (ex-VAT).";
+      } else {
+        const netSale = sale / 1.2;
+        const netSiv = siv / 1.2;
+        vatAmount = (sale - netSale) - (siv - netSiv);
+        profit = netSale - netSiv - warrantyNet - recon - house;
+
+        document.getElementById("rowGrossMargin").classList.add("hidden");
+        document.getElementById("rowNetSale").classList.remove("hidden");
+        document.getElementById("rowNetSiv").classList.remove("hidden");
+        document.getElementById("bNetSale").textContent = fmt(netSale);
+        document.getElementById("bNetSiv").textContent = fmt(-netSiv);
+        document.getElementById("labelVat").textContent = "Net VAT Payable (20%)";
+        document.getElementById("calcNote").textContent =
+          "VAT Qualifying strips 20% VAT from Sale Price & SIV to calculate net profit. Warranty rates are effective 1st Jan 2026 (ex-VAT).";
+      }
+
+      const marginPct = sale > 0 ? (profit / sale) * 100 : 0;
+      const kpiCard = document.getElementById("kpiCard");
+      const isLoss = profit < 0;
+      kpiCard.classList.toggle("loss", isLoss);
+      document.getElementById("kpiLabel").textContent = isLoss ? "Net Loss" : "Net Profit";
+      document.getElementById("kpiValue").textContent = fmt(profit);
+      document.getElementById("kpiMargin").textContent = marginPct.toFixed(1) + "% Margin on Sale";
+
+      document.getElementById("bSale").textContent = fmt(sale);
+      document.getElementById("bSiv").textContent = fmt(-siv);
+      document.getElementById("bVat").textContent = fmt(-vatAmount);
+      document.getElementById("bWarranty").textContent = fmt(-warrantyNet);
+      document.getElementById("bWarrantyVat").textContent = fmt(warrantyVat);
+      document.getElementById("bRecon").textContent = fmt(-recon);
+      document.getElementById("bHouse").textContent = fmt(-house);
+      document.getElementById("bProfit").textContent = fmt(profit);
+
+      return { sale, siv, recon, house, warrantyNet, vatAmount, profit, marginPct };
+    }
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const r = calculate();
+      const summary = [
+        "Volvo Selekt Deal Summary",
+        `VAT: ${state.vat === "margin" ? "Non-VAT Qualifying (Margin)" : "VAT Qualifying (VAT-Q)"}`,
+        `Spec: Band ${state.band} | ${state.fuel} | ${AGE_LABELS[state.age]}`,
+        `Sale Price: ${fmt(r.sale)}`,
+        `SIV: ${fmt(r.siv)}`,
+        `VAT Deducted: ${fmt(r.vatAmount)}`,
+        `Selekt Warranty (ex-VAT): ${fmt(r.warrantyNet)}`,
+        `Recon/Prep: ${fmt(r.recon)}`,
+        `House Charge: ${fmt(r.house)}`,
+        `Net Profit: ${fmt(r.profit)} (${r.marginPct.toFixed(1)}%)`
+      ].join("\n");
+
+      try {
+        await navigator.clipboard.writeText(summary);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = summary;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      const toast = document.getElementById("toast");
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    });
+
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("installBtn").classList.remove("hidden");
+    });
+    document.getElementById("installBtn").addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById("installBtn").classList.add("hidden");
+    });
+
+    const modal = document.getElementById("guideModal");
+    document.getElementById("guideBtn").addEventListener("click", () => modal.classList.add("open"));
+    document.getElementById("closeGuideBtn").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+
+    calculate();
+  </script>
+</body>
+</html>
