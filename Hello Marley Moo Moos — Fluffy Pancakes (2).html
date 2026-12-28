@@ -1,0 +1,82 @@
+<!-- ... existing code ... -->
+  <!-- Inline Web App Manifest -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+
+  <!-- Optional Google Fonts with reliable rounded system font stack -->
+<!-- ... existing code ... -->
+    /* One-Time Install App Banner & Service Worker */
+    const INSTALL_DISMISSED_KEY = 'marley_pancakes_install_dismissed';
+    let deferredPrompt = null;
+
+    function isStandaloneMode() {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true;
+    }
+
+    function isInstallDismissed() {
+      try {
+        return localStorage.getItem(INSTALL_DISMISSED_KEY) === '1';
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function setInstallDismissed() {
+      try {
+        localStorage.setItem(INSTALL_DISMISSED_KEY, '1');
+      } catch (err) {
+        // Ignore storage errors on restricted origins
+      }
+    }
+
+    function showInstallBanner() {
+      if (isStandaloneMode() || isInstallDismissed()) return;
+      const card = document.getElementById('install-card');
+      if (card) card.hidden = false;
+    }
+
+    function dismissInstallBanner() {
+      setInstallDismissed();
+      const card = document.getElementById('install-card');
+      if (card) card.hidden = true;
+    }
+
+    async function handleInstallClick() {
+      const help = document.getElementById('install-help');
+      if (deferredPrompt) {
+        try {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          if (outcome === 'accepted') {
+            dismissInstallBanner();
+          }
+        } catch (err) {
+          if (help) help.hidden = false;
+        }
+      } else if (help) {
+        help.hidden = !help.hidden;
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredPrompt = event;
+      showInstallBanner();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      dismissInstallBanner();
+    });
+
+    // Show the banner on initial load if not already installed or dismissed
+    showInstallBanner();
+
+    // Register same-origin service worker for GitHub Pages PWA installation
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    }
+  </script>
+</body>
+</html>
