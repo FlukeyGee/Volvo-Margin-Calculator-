@@ -277,28 +277,6 @@
       z-index: 50;
     }
     .toast.show { opacity: 1; }
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(16,24,32,0.55);
-      z-index: 40;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff;
-      border-radius: 16px;
-      max-width: 420px;
-      width: 100%;
-      padding: 20px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.2);
-    }
-    .modal h3 { font-size: 1rem; margin-bottom: 10px; }
-    .modal p, .modal li { font-size: 0.84rem; color: var(--muted); margin-bottom: 6px; }
-    .modal ol { padding-left: 18px; margin-bottom: 12px; }
     .hidden { display: none; }
   </style>
 </head>
@@ -311,7 +289,6 @@
       </div>
       <div class="header-actions">
         <button id="installBtn" class="btn-ghost hidden" type="button">Install App</button>
-        <button id="guideBtn" class="btn-ghost" type="button">Home Screen</button>
       </div>
     </div>
   </header>
@@ -426,19 +403,6 @@
       <button type="button" class="btn-primary" id="copyBtn">Copy Deal Summary</button>
     </section>
   </main>
-
-  <div class="modal-backdrop" id="guideModal">
-    <div class="modal">
-      <h3>Add to Home Screen (Samsung S25)</h3>
-      <ol>
-        <li>Open this file in <strong>Chrome</strong> or <strong>Samsung Internet</strong>.</li>
-        <li><strong>Samsung Internet:</strong> Tap menu (&equiv;) &rarr; <strong>Add page to</strong> &rarr; <strong>Home screen</strong>.</li>
-        <li><strong>Chrome:</strong> Tap menu (&vellip;) &rarr; <strong>Add to Home screen</strong> / <strong>Create shortcut</strong>.</li>
-      </ol>
-      <p>Everything runs locally inside this single file with no internet required.</p>
-      <button type="button" class="btn-primary" id="closeGuideBtn">Got it</button>
-    </div>
-  </div>
 
   <div class="toast" id="toast">Deal summary copied!</div>
 
@@ -658,11 +622,6 @@
       deferredPrompt = null;
       document.getElementById("installBtn").classList.add("hidden");
     });
-
-    const modal = document.getElementById("guideModal");
-    document.getElementById("guideBtn").addEventListener("click", () => modal.classList.add("open"));
-    document.getElementById("closeGuideBtn").addEventListener("click", () => modal.classList.remove("open"));
-    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
 
     calculate();
   </script>
