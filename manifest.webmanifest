@@ -1,18 +1,24 @@
 {
-"name": "Hello Marley Moo Moos — Fluffy Pancakes",
-"short_name": "Marley Pancakes",
-"description": "UK pancake batch scaler and recipe card by Chef Marley.",
-"start_url": "./",
-"scope": "./",
-"display": "standalone",
-"background_color": "#F9F4EA",
-"theme_color": "#163A5F",
-"icons": [
-{
-"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23F9F4EA'/%3E%3Crect x='4' y='4' width='120' height='120' rx='24' fill='none' stroke='%23E4D5BE' stroke-width='4'/%3E%3Cellipse cx='34' cy='46' rx='12' ry='18' transform='rotate(-22 34 46)' fill='%231E232A'/%3E%3Cellipse cx='94' cy='46' rx='12' ry='18' transform='rotate(22 94 46)' fill='%231E232A'/%3E%3Cellipse cx='64' cy='50' rx='26' ry='23' fill='%23232931'/%3E%3Cpath d='M52 29 Q57 22 63 28 Q68 21 74 28 Q79 25 81 31' stroke='%232D3540' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3Cpath d='M40 53 Q48 69 64 69 Q80 69 88 53 Q79 59 64 56 Q49 59 40 53 Z' fill='%23323B47'/%3E%3Cpath d='M47 39 Q53 34 59 38' stroke='%235A6778' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3Cpath d='M69 38 Q75 34 81 39' stroke='%235A6778' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='53.5' cy='46' r='3.6' fill='%230F1216'/%3E%3Ccircle cx='52.4' cy='44.8' r='1.3' fill='%23FFFFFF'/%3E%3Ccircle cx='74.5' cy='46' r='3.6' fill='%230F1216'/%3E%3Ccircle cx='73.4' cy='44.8' r='1.3' fill='%23FFFFFF'/%3E%3Cellipse cx='64' cy='54' rx='5.5' ry='4' fill='%230F1216'/%3E%3Cellipse cx='62.4' cy='52.7' rx='1.8' ry='1' fill='%23707D8C'/%3E%3Cpath d='M41 66 Q64 74 87 66' stroke='%235DA9E9' stroke-width='7' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='64' cy='73.5' r='5.2' fill='%23F2C14E' stroke='%23D49E2A' stroke-width='1.5'/%3E%3Cellipse cx='64' cy='103' rx='39' ry='11' fill='%23C97A2B'/%3E%3Cellipse cx='64' cy='96' rx='38' ry='11' fill='%23DDA04E'/%3E%3Cellipse cx='64' cy='89' rx='37' ry='10' fill='%23E9B866'/%3E%3Cpath d='M35 86 Q43 97 52 90 Q60 101 70 91 Q80 98 91 86 Q64 81 35 86 Z' fill='%239C5214'/%3E%3Crect x='53.5' y='79.5' width='21' height='9.5' rx='3' fill='%23FFE07D' stroke='%23E3B63B' stroke-width='1.2'/%3E%3C/svg%3E",
-"sizes": "192x192 512x512",
-"type": "image/svg+xml",
-"purpose": "any"
-}
-]
+  "name": "Volvo Selekt Profit Calculator",
+  "short_name": "Selekt Profit",
+  "description": "Offline-ready Volvo Selekt used car profit and VAT calculator with Jan 2026 warranty bands.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f8",
+  "theme_color": "#101820",
+  "icons": [
+    {
+      "src": "./icon-192.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
 }
